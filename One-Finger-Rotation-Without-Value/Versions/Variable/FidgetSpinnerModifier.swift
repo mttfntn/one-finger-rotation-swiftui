@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct FidgetSpinnerEffect: ViewModifier {
-    
+     
     /// Variable for the angle of rotation of the Fidget Spinner.
     @State private var rotationAngle: Angle = .degrees(0.0)
     
@@ -25,28 +25,29 @@ struct FidgetSpinnerEffect: ViewModifier {
     @State private var timer: Timer?
     
     /// Variable for friction, useful for slider, value should have an interval from 0.000  to 1.000.
-    @State var friction: CGFloat
+    @Binding var friction: CGFloat
     
     /// Velocity multiplier, stock value should be 0.1, value should range from 0.0 to 1.0.
-    @State var velocityMultiplier: CGFloat
+    @Binding var velocityMultiplier: CGFloat
     
     /// viewSize is needed for the calculation of the Width and Height of the View.
     @State private var viewSize: CGSize = .zero
     
     /// Threshold value.
-    let rotationThreshold: CGFloat = 1.0
+    let rotationThreshold: CGFloat = 12.0
     
     
     /// Initialization of three declarable and optional values.
-    init(friction: CGFloat = 0.995, velocityMultiplier: CGFloat = 0.1, rotationAngle: Angle = .degrees(0.0)) {
-        _friction = State(initialValue: friction)
-        _velocityMultiplier = State(initialValue: velocityMultiplier)
-        _rotationAngle = State(initialValue: rotationAngle)
-    }
+    init(friction: Binding<CGFloat> = .constant(0.995), velocityMultiplier: Binding<CGFloat> = .constant(0.1), rotationAngle: Angle = .degrees(0.0)) {
+            self._friction = friction
+            self._velocityMultiplier = velocityMultiplier
+            _rotationAngle = State(initialValue: rotationAngle)
+        }
     
     
     func body(content: Content) -> some View {
         GeometryReader { geometry in
+            
             content
             
             /// The ".background" modifier and the ".onPreferenceChange" update the automatic frame calculation of the content.
@@ -142,10 +143,10 @@ struct FrameSizeKeyFidgetSpinner: PreferenceKey {
 }
 
 extension View {
-    func fidgetSpinnerEffect(friction: CGFloat? = nil, velocityMultiplier: CGFloat? = nil, rotationAngle: Angle? = nil) -> some View {
+    func fidgetSpinnerEffect(friction: Binding<CGFloat>? = nil, velocityMultiplier: Binding<CGFloat>? = nil, rotationAngle: Angle? = nil, bindingFriction: Binding<CGFloat>? = nil, bindingVelocityMultiplier: Binding<CGFloat>? = nil) -> some View {
         let effect = FidgetSpinnerEffect(
-            friction: friction ?? 0.995,
-            velocityMultiplier: velocityMultiplier ?? 0.1,
+            friction: friction ?? .constant(0.995),
+            velocityMultiplier: velocityMultiplier ?? .constant(0.1),
             rotationAngle: rotationAngle ?? .degrees(0.0)
         )
         return self.modifier(effect)
