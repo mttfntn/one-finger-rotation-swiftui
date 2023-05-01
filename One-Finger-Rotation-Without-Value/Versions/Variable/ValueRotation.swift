@@ -94,7 +94,6 @@ struct ValueRotation: ViewModifier {
         let angleDifference = atan2(startVector.dy * endVector.dx - startVector.dx * endVector.dy, startVector.dx * endVector.dx + startVector.dy * endVector.dy)
         return Angle(radians: -Double(angleDifference))
     }
-    
 }
 
 extension View {
