@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How to use it
+    url: https://github.com/mttfntn/one-finger-rotation-swiftui#usage
+    about: Installation, the modifier's parameters, limits and snapping.
+  - name: Report a security problem privately
+    url: https://github.com/mttfntn/one-finger-rotation-swiftui/security/advisories/new
+    about: Please do not open a public issue for security problems.

@@ -1,0 +1,65 @@
+name: Bug report
+description: Something does not work as described in the README
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please check the [README](https://github.com/mttfntn/one-finger-rotation-swiftui#usage) first, including the [known limits](https://github.com/mttfntn/one-finger-rotation-swiftui#known-limits), and whether an issue for the same problem already exists. Security problems: please use [private reporting](https://github.com/mttfntn/one-finger-rotation-swiftui/security/advisories/new) instead.
+
+  - type: input
+    id: version
+    attributes:
+      label: OneFingerRotation version
+      description: In Xcode, the version under "Package Dependencies" in the project navigator.
+      placeholder: "2.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iOS / iPadOS
+        - macOS
+        - watchOS
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: System and Xcode version
+      description: Also say whether it happens on a real device or in the simulator.
+      placeholder: "iOS 26.1 on iPhone 15, Xcode 27.2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: The modifier call
+      description: The `.oFRotation(...)` line, and the frame of the view it's on.
+      render: swift
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead. A screen recording helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Drag the dial a quarter turn clockwise
+        2. Release quickly
+        3. ...
+    validations:
+      required: true
