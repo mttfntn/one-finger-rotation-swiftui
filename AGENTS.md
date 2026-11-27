@@ -49,7 +49,8 @@ with `DEVELOPER_DIR=$CLT` (`CLT=/Library/Developer/CommandLineTools`).
 
 ## Verification done for 2.0.0
 
-- `swift test`: 36/36 pass (Xcode 27.2, Swift 6.4.2, macOS). Also built with Swift 6.3.3 (CLT).
+- `swift test`: 36/36 pass (Xcode 27.2, Swift 6.4.2, macOS). Also built with Swift 6.3.3 (CLT),
+  and in CI with Xcode 16.0 / Swift 6.0 (oldest on macos-15; macos-14 runners are retired).
 - `xcodebuild build` for iOS, iOS Simulator, watchOS, macOS: no errors, no library warnings.
 - iPhone 15 Pro simulator (iOS 17.2), injected touches on the demo: slow 90° drag → 89.7°;
   fling → coasted ~60° and stopped; limits on → clamped at 135.0°; limits off → 314.2°; limits

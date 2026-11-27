@@ -14,7 +14,9 @@ README has a migration table.
 ## What you need
 
 - A Mac with Xcode 16 or newer to run the tests (they use Swift Testing). The library itself
-  declares Swift 5.6 (`swift-tools-version`) and iOS 14 / macOS 11 / watchOS 7.
+  declares Swift 5.6 (`swift-tools-version`) and iOS 14 / macOS 11 / watchOS 7. CI builds
+  it with the oldest Xcode on GitHub's macos-15 runner (Xcode 16.0, Swift 6.0) and tests with the
+  latest.
 - If `swift test` says "You have not agreed to the Xcode license agreements", run
   `sudo xcodebuild -license accept` once.
 

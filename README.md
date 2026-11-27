@@ -28,7 +28,8 @@ For maintainers: [HANDOVER.md](HANDOVER.md) (people) and [AGENTS.md](AGENTS.md) 
 
 ## Installation
 
-Requires iOS 14, macOS 11 or watchOS 7 or newer, and Swift 5.6 or newer (Xcode 13.3+).
+Requires iOS 14, macOS 11 or watchOS 7 or newer. Tested with Xcode 16.0 (Swift 6.0) to
+Xcode 27.2 (Swift 6.4); `Package.swift` declares Swift 5.6, but older Xcode versions aren't tested.
 
 In Xcode, choose **File › Add Package Dependencies…** and enter
 `https://github.com/mttfntn/one-finger-rotation-swiftui`. In a `Package.swift`:
