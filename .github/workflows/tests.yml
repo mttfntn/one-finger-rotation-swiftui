@@ -1,0 +1,106 @@
+# Tests on every push / pull request: the unit tests on macOS, and builds of the library for
+# every supported platform (iOS, macOS, watchOS), plus a build with the oldest Xcode on
+# GitHub's runners. A pushed version tag (vX.Y.Z) also checks the tag against the README's
+# version history and publishes a GitHub release. No artifacts are stored: a Swift package is
+# its source, so the release is the tag itself.
+name: tests
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  test:
+    name: unit tests (macOS, latest Xcode)
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode and Swift versions
+        run: xcodebuild -version && swift --version
+      - name: Tests
+        run: swift test
+
+  platforms:
+    name: build (${{ matrix.platform }})
+    runs-on: macos-26
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ["iOS", "iOS Simulator", "watchOS", "macOS"]
+    steps:
+      - uses: actions/checkout@v4
+      # The library must build without warnings on every platform it declares.
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -scheme OneFingerRotation -destination "generic/platform=${{ matrix.platform }}" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
+          if grep -E "^/.*/Sources/.*warning:" build.log; then echo "Warnings in the library"; exit 1; fi
+
+  oldest-xcode:
+    name: build (oldest Xcode available)
+    runs-on: macos-14
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # macos-14 ships several Xcodes; pick the oldest so the README's minimum stays honest.
+      - name: Select the oldest Xcode
+        run: |
+          set -euo pipefail
+          oldest=$(ls -d /Applications/Xcode_*.app | sort -V | head -n 1)
+          echo "Using $oldest"
+          sudo xcode-select -s "$oldest"
+          xcodebuild -version && swift --version
+      - name: Build the library
+        run: swift build --target OneFingerRotation
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, platforms, oldest-xcode]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # actions/checkout leaves the tag lightweight; fetch it for its annotated message.
+      - name: Fetch the tag itself (annotated message)
+        run: git fetch --force origin "+${GITHUB_REF}:${GITHUB_REF}"
+
+      - name: Check the tag matches the version
+        run: |
+          set -euo pipefail
+          VER=$(grep -m1 -oE '^\* [0-9]+\.[0-9]+\.[0-9]+:' README.md | sed -E 's/^\* //; s/:$//')
+          [ "${GITHUB_REF_NAME}" = "v$VER" ] || { echo "Tag ${GITHUB_REF_NAME} does not match README version $VER"; exit 1; }
+
+      # Safe to re-run: if the release already exists, its notes are updated instead.
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" > notes.md
+          [ -s notes.md ] || echo "Release ${GITHUB_REF_NAME}" > notes.md
+          cat notes.md
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            echo "Release exists: updating its notes"
+            gh release edit "${GITHUB_REF_NAME}" --notes-file notes.md
+            exit 0
+          fi
+          gh release create "${GITHUB_REF_NAME}" --title "OneFingerRotation ${GITHUB_REF_NAME}" \
+            --notes-file notes.md --verify-tag
