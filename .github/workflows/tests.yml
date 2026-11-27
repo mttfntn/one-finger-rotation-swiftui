@@ -51,11 +51,11 @@ jobs:
 
   oldest-xcode:
     name: build (oldest Xcode available)
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      # macos-14 ships several Xcodes; pick the oldest so the README's minimum stays honest.
+      # macos-15 ships several Xcodes (macos-14 is retired); pick the oldest so the README's minimum stays honest.
       - name: Select the oldest Xcode
         run: |
           set -euo pipefail
