@@ -1,0 +1,16 @@
+# Build output
+.build/
+/Packages
+DerivedData/
+
+# Xcode's per-user and generated files (contain the user name; Xcode recreates them)
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# Local assistant, editor and system files
+.claude/
+.mcp.json
+.vscode/
+.idea/
+.DS_Store
